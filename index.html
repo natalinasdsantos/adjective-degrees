@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Adjective Challenge – Grade 7</title>
+<style>
+:root{--ink:#172554;--muted:#64748b;--blue:#2563eb;--pale:#eff6ff;--line:#dbeafe;--green:#dcfce7;--green-ink:#166534;--red:#fee2e2;--red-ink:#991b1b}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:24px 14px;font-family:Arial,Helvetica,sans-serif;color:var(--ink);background:linear-gradient(135deg,#dbeafe,#f5f3ff 55%,#fce7f3)}
+main{max-width:760px;margin:0 auto}
+.card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:0 12px 35px #1e3a8a14;margin-bottom:16px}
+header{text-align:center;background:linear-gradient(135deg,#1d4ed8,#6d28d9);color:#fff;border-radius:22px;padding:28px 18px;margin-bottom:16px}
+header .emoji{font-size:38px}
+h1{font-size:clamp(27px,5vw,39px);margin:8px 0}
+header p{margin:6px 0 0;color:#e0e7ff}
+h2{margin:0 0 12px}
+button{font:inherit;font-weight:700;border:1px solid #cbd5e1;border-radius:12px;padding:12px 16px;cursor:pointer;background:#fff;color:var(--ink)}
+button:focus-visible{outline:3px solid #f59e0b;outline-offset:3px}
+button:disabled{cursor:default}
+.primary{background:var(--blue);color:#fff;border-color:var(--blue)}
+.primary:hover{background:#1d4ed8}
+.topbar,.stats,.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.pill{display:inline-block;background:var(--pale);color:#1d4ed8;border-radius:30px;padding:7px 12px;font-size:13px;font-weight:700}
+.muted{color:var(--muted)}
+.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}
+.level{background:#f8fafc;border:1px solid var(--line);border-radius:14px;padding:14px 8px;text-align:center}
+.level b{display:block;margin-top:5px}
+.progress{height:10px;background:#e2e8f0;border-radius:20px;overflow:hidden;margin:12px 0}
+.progress>div{height:100%;width:0;background:linear-gradient(90deg,#2563eb,#8b5cf6);transition:width .25s}
+.question{text-align:center;padding:18px 4px}
+.degree{font-size:12px;letter-spacing:2px;color:#6d28d9;font-weight:800;margin-bottom:12px}
+.prompt{font-size:clamp(20px,4vw,27px);line-height:1.4;font-weight:700}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.answer{text-align:left;min-height:54px;background:#f8fafc}
+.answer:hover:not(:disabled){background:#eff6ff;border-color:#60a5fa}
+.answer.correct{background:var(--green);color:var(--green-ink);border-color:#22c55e}
+.answer.wrong{background:var(--red);color:var(--red-ink);border-color:#ef4444}
+.feedback{border-radius:12px;padding:14px;margin-top:14px;line-height:1.5}
+.feedback.good{background:var(--green);color:var(--green-ink)}
+.feedback.bad{background:var(--red);color:var(--red-ink)}
+.center{text-align:center}
+.big{font-size:clamp(30px,6vw,44px);font-weight:800;margin:12px 0}
+.hidden{display:none!important}
+footer{text-align:center;font-size:12px;color:#64748b;padding:8px}
+@media(max-width:520px){.card{padding:18px}.answers{grid-template-columns:1fr}.levels{gap:6px}.level{font-size:13px;padding:12px 4px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="emoji">🏆 📚 ✨</div>
+  <h1>ADJECTIVE CHALLENGE</h1>
+  <p>English Grammar · Grade 7</p>
+  <p>Positive · Comparative · Superlative</p>
+</header>
+
+<section class="topbar" style="margin-bottom:14px">
+  <span class="pill" id="levelLabel">LEVEL 1 · THE BASICS</span>
+  <button id="musicButton" type="button" aria-pressed="true">🎵 Music: ON</button>
+</section>
+
+<section id="intro" class="card">
+  <h2>Ready to play?</h2>
+  <p class="muted">Choose the correct adjective form. Complete all three levels and collect points!</p>
+  <div class="levels">
+    <div class="level"><span style="font-size:26px">🌱</span><b>Level 1</b><span class="muted">Easy</span></div>
+    <div class="level"><span style="font-size:26px">🚀</span><b>Level 2</b><span class="muted">Medium</span></div>
+    <div class="level"><span style="font-size:26px">🔥</span><b>Level 3</b><span class="muted">Challenge</span></div>
+  </div>
+  <p><strong>24 questions</strong> · 8 questions per level · 10 points for each correct answer.</p>
+  <p class="muted">Turn the music on or off whenever you like. Different sounds indicate correct and incorrect answers.</p>
+  <button class="primary" id="startButton" style="width:100%">START GAME ▶</button>
+</section>
+
+<section id="game" class="card hidden">
+  <div class="stats">
+    <strong id="questionCount">Question 1 / 8</strong>
+    <strong>⭐ Score: <span id="score">0</span></strong>
+  </div>
+  <div class="progress"><div id="progressBar"></div></div>
+  <div class="question">
+    <div class="degree" id="degree">COMPARATIVE</div>
+    <div class="prompt" id="prompt"></div>
+  </div>
+  <div class="answers" id="answers"></div>
+  <div id="feedback" class="feedback hidden" aria-live="polite"></div>
+  <button class="primary hidden" id="nextButton" style="width:100%;margin-top:14px">Next question →</button>
+</section>
+
+<section id="result" class="card center hidden">
+  <div style="font-size:54px" id="trophy">⭐</div>
+  <h2 id="resultTitle">Level completed!</h2>
+  <p class="muted" id="resultMessage"></p>
+  <div class="big" id="resultScore">0 / 240</div>
+  <p id="resultDetail" class="muted"></p>
+  <button class="primary" id="continueButton" style="width:100%">Continue →</button>
+</section>
+
+<footer>Adjective Challenge · Grade 7 · Have fun learning English!</footer>
+</main>
+<script>
+(() => {
+"use strict";
+const levels = [
+ {name:"THE BASICS", questions:[
+  {degree:"POSITIVE",prompt:"A giraffe is a ______ animal.",answer:"tall",options:["taller","tallest","more tall"],why:"The positive form is the basic adjective: tall."},
+  {degree:"COMPARATIVE",prompt:"A mouse is ______ than a cat.",answer:"smaller",options:["small","smallest","more small"],why:"For a short adjective, add -er: small → smaller."},
+  {degree:"SUPERLATIVE",prompt:"Mount Everest is the ______ mountain in the world.",answer:"highest",options:["higher","high","most high"],why:"For a short adjective, use the + -est: high → highest."},
+  {degree:"COMPARATIVE",prompt:"My bag is ______ than yours.",answer:"heavier",options:["heavy","heaviest","more heavy"],why:"Change y to i and add -er: heavy → heavier."},
+  {degree:"SUPERLATIVE",prompt:"This is the ______ film I have ever seen.",answer:"best",options:["better","good","most good"],why:"Good is irregular: good → better → best."},
+  {degree:"POSITIVE",prompt:"The opposite of 'bad' is ______.",answer:"good",options:["better","best","badly"],why:"Good is the positive form; better and best are its comparative and superlative forms."},
+  {degree:"COMPARATIVE",prompt:"A rabbit is ______ than a tortoise.",answer:"faster",options:["fastest","fast","more fast"],why:"For a short adjective, add -er: fast → faster."},
+  {degree:"SUPERLATIVE",prompt:"January is often the ______ month of the year.",answer:"coldest",options:["colder","cold","most cold"],why:"For a short adjective, use the + -est: cold → coldest."}
+ ]},
+ {name:"GOING FURTHER", questions:[
+  {degree:"COMPARATIVE",prompt:"English is ______ than I expected.",answer:"more interesting",options:["interestinger","most interesting","interesting"],why:"Long adjectives usually form the comparative with more."},
+  {degree:"SUPERLATIVE",prompt:"She is the ______ student in the class.",answer:"most intelligent",options:["more intelligent","intelligenter","intelligentest"],why:"Long adjectives usually form the superlative with the most."},
+  {degree:"COMPARATIVE",prompt:"Today is ______ than yesterday.",answer:"hotter",options:["hottest","more hot","hot"],why:"Double the final consonant and add -er: hot → hotter."},
+  {degree:"SUPERLATIVE",prompt:"This is the ______ exercise in the book.",answer:"easiest",options:["easier","more easy","easy"],why:"Change y to i and add -est: easy → easiest."},
+  {degree:"COMPARATIVE",prompt:"A train is ______ than a bicycle.",answer:"faster",options:["fastest","more fast","fast"],why:"For a short adjective, add -er: fast → faster."},
+  {degree:"SUPERLATIVE",prompt:"This is the ______ restaurant in town.",answer:"worst",options:["worse","bad","most bad"],why:"Bad is irregular: bad → worse → worst."},
+  {degree:"COMPARATIVE",prompt:"This puzzle is ______ than the last one.",answer:"more difficult",options:["difficulter","most difficult","difficult"],why:"Difficult is a long adjective: use more in the comparative."},
+  {degree:"SUPERLATIVE",prompt:"Of the three sisters, Mia is the ______.",answer:"youngest",options:["younger","more young","young"],why:"For a short adjective, use the + -est: young → youngest."}
+ ]},
+ {name:"THE FINAL CHALLENGE", questions:[
+  {degree:"COMPARATIVE",prompt:"My new phone is ______ than my old one.",answer:"more expensive",options:["expensiver","most expensive","expensive"],why:"Expensive is a long adjective: use more in the comparative."},
+  {degree:"SUPERLATIVE",prompt:"February is usually the ______ month of the year.",answer:"shortest",options:["shorter","most short","short"],why:"For a short adjective, use the + -est: short → shortest."},
+  {degree:"COMPARATIVE",prompt:"This test is ______ than the last one.",answer:"less difficult",options:["least difficult","difficulter","difficult"],why:"Less + adjective is a comparative form meaning 'not as difficult'."},
+  {degree:"SUPERLATIVE",prompt:"Of all the places we visited, this is the ______.",answer:"furthest",options:["farther","far","more far"],why:"Far has irregular forms: farther/further and farthest/furthest."},
+  {degree:"COMPARATIVE",prompt:"This book is ______ than that one.",answer:"better",options:["good","best","more good"],why:"Good is irregular: good → better → best."},
+  {degree:"SUPERLATIVE",prompt:"It was the ______ day of my holiday.",answer:"most beautiful",options:["more beautiful","beautifulest","beautiful"],why:"Beautiful is a long adjective: use the most in the superlative."},
+  {degree:"COMPARATIVE",prompt:"Your idea is ______ than mine.",answer:"worse",options:["worst","bad","more bad"],why:"Bad is irregular: bad → worse → worst."},
+  {degree:"SUPERLATIVE",prompt:"This is the ______ building in our town.",answer:"oldest",options:["older","more old","old"],why:"For a short adjective, use the + -est: old → oldest."}
+ ]}
+];
+
+const $ = id => document.getElementById(id);
+let level=0,index=0,score=0,correct=0,answered=false,musicOn=true;
+let audioContext=null,musicTimer=null,musicStep=0;
+function audio(){
+ if(!audioContext) audioContext=new (window.AudioContext||window.webkitAudioContext)();
+ if(audioContext.state==="suspended") audioContext.resume();
+ return audioContext;
+}
+function tone(freq,duration,type="sine",volume=.06,delay=0){
+ try{
+  const c=audio(),osc=c.createOscillator(),gain=c.createGain();
+  osc.type=type;osc.frequency.value=freq;
+  gain.gain.setValueAtTime(.001,c.currentTime+delay);
+  gain.gain.exponentialRampToValueAtTime(volume,c.currentTime+delay+.025);
+  gain.gain.exponentialRampToValueAtTime(.001,c.currentTime+delay+duration);
+  osc.connect(gain);gain.connect(c.destination);
+  osc.start(c.currentTime+delay);osc.stop(c.currentTime+delay+duration+.04);
+ }catch(e){}
+}
+function correctSound(){tone(523,.16);tone(659,.18,"sine",.07,.14);tone(784,.28,"sine",.07,.28)}
+function wrongSound(){tone(190,.28,"triangle",.09);tone(145,.35,"triangle",.07,.2)}
+function startMusic(){
+ if(musicTimer||!musicOn)return;
+ const notes=[261.63,329.63,392,329.63,293.66,349.23,440,349.23];
+ musicTimer=setInterval(()=>{if(musicOn){tone(notes[musicStep%notes.length],.38,"sine",.018);musicStep++}},470);
+}
+function stopMusic(){if(musicTimer){clearInterval(musicTimer);musicTimer=null}}
+$("musicButton").addEventListener("click",()=>{
+ musicOn=!musicOn;
+ $("musicButton").textContent=musicOn?"🎵 Music: ON":"🔇 Music: OFF";
+ $("musicButton").setAttribute("aria-pressed",String(musicOn));
+ if(musicOn){audio();startMusic()}else stopMusic();
+});
+function show(section){
+ ["intro","game","result"].forEach(id=>$(id).classList.toggle("hidden",id!==section));
+}
+function shuffle(items){return [...items].sort(()=>Math.random()-.5)}
+function renderQuestion(){
+ const q=levels[level].questions[index];answered=false;
+ $("levelLabel").textContent=`LEVEL ${level+1} · ${levels[level].name}`;
+ $("questionCount").textContent=`Question ${index+1} / 8`;
+ $("score").textContent=score;
+ $("progressBar").style.width=`${index/8*100}%`;
+ $("degree").textContent=q.degree;
+ $("prompt").textContent=q.prompt;
+ $("feedback").className="feedback hidden";
+ $("feedback").textContent="";
+ $("nextButton").classList.add("hidden");
+ const choices=shuffle([q.answer,...q.options]);
+ const container=$("answers");container.replaceChildren();
+ choices.forEach(choice=>{
+  const button=document.createElement("button");
+  button.type="button";button.className="answer";button.textContent=choice;
+  button.addEventListener("click",()=>chooseAnswer(button,choice,q));
+  container.appendChild(button);
+ });
+}
+function chooseAnswer(button,choice,q){
+ if(answered)return;answered=true;
+ const buttons=[...$("answers").children];
+ buttons.forEach(b=>{b.disabled=true;if(b.textContent===q.answer)b.classList.add("correct")});
+ const feedback=$("feedback");
+ if(choice===q.answer){
+  score+=10;correct++;correctSound();
+  feedback.className="feedback good";
+  feedback.innerHTML="<strong>✅ Excellent! Correct answer! +10 points.</strong><br>"+q.why;
+ }else{
+  button.classList.add("wrong");wrongSound();
+  feedback.className="feedback bad";
+  feedback.innerHTML="<strong>❌ Not quite!</strong><br>The correct answer is <strong>"+q.answer+"</strong>.<br>"+q.why;
+ }
+ $("score").textContent=score;
+ $("progressBar").style.width=`${(index+1)/8*100}%`;
+ $("nextButton").textContent=index===7?(level===2?"See final results 🏆":"Finish level ✓"):"Next question →";
+ $("nextButton").classList.remove("hidden");
+}
+function showLevelResult(){
+ const final=level===2;
+ $("trophy").textContent=final?"🏆":"⭐";
+ $("resultTitle").textContent=final?"You completed the game!":`Level ${level+1} completed!`;
+ $("resultMessage").textContent=final?"Fantastic work! You have finished all three levels.":"Well done! You are ready for the next challenge.";
+ $("resultScore").textContent=`${score} / 240 points`;
+ $("resultDetail").textContent=`Correct answers: ${correct} out of ${(level+1)*8}`;
+ $("continueButton").textContent=final?"Play again ↻":`Start Level ${level+2} →`;
+ show("result");
+}
+$("startButton").addEventListener("click",()=>{
+ audio();startMusic();level=0;index=0;score=0;correct=0;show("game");renderQuestion();
+});
+$("nextButton").addEventListener("click",()=>{
+ if(index<7){index++;renderQuestion()}else showLevelResult();
+});
+$("continueButton").addEventListener("click",()=>{
+ if(level===2){level=0;index=0;score=0;correct=0}
+ else{level++;index=0}
+ show("game");renderQuestion();audio();startMusic();
+});
+})();
+</script>
+</body>
+</html>
